@@ -1,0 +1,5 @@
+{
+  "name": "serpack-side-effects-fixture",
+  "private": true,
+  "sideEffects": ["./side-effect.ts"]
+}
