@@ -1,27 +1,46 @@
 import { existsSync } from 'fs';
-import { join, parse, normalize, sep } from 'path';
+import { dirname, join, normalize } from 'path';
 
-function find(chunks?: string[]): string | null {
-  if (!chunks || chunks.length === 0) {
-    return null;
-  }
+/**
+ * In-memory cache mapping directory paths to their nearest `package.json` path (or `null`).
+ */
+const packageRootCache = new Map<string, string | null>();
 
-  const currentPath = join(...chunks);
-  if (existsSync(join(currentPath, 'package.json'))) {
-    return join(currentPath, 'package.json');
-  }
-  const parentDir = parse(currentPath).dir;
-
-  if (currentPath === parentDir) {
-    return null;
-  }
-
-  return find(parentDir.split(sep));
-}
-
+/**
+ * Finds the nearest `package.json` starting from `dir` and walking upward.
+ * Results are cached per directory to avoid repeated filesystem probes.
+ */
 export function findPackage(dir: string): string | null {
-  const normalizedDir = normalize(dir);
-  const chunks = normalizedDir.split(sep);
+  let current = normalize(dir);
+  const visited: string[] = [];
 
-  return find(chunks);
+  while (current.length > 0) {
+    const cached = packageRootCache.get(current);
+    if (cached !== undefined) {
+      for (let i = 0; i < visited.length; i += 1) {
+        packageRootCache.set(visited[i], cached);
+      }
+      return cached;
+    }
+
+    visited.push(current);
+
+    const candidate = join(current, 'package.json');
+    if (existsSync(candidate)) {
+      for (let i = 0; i < visited.length; i += 1) {
+        packageRootCache.set(visited[i], candidate);
+      }
+      return candidate;
+    }
+
+    const parent = dirname(current);
+    if (parent === current) {
+      for (let i = 0; i < visited.length; i += 1) {
+        packageRootCache.set(visited[i], null);
+      }
+      return null;
+    }
+
+    current = parent;
+  }
 }

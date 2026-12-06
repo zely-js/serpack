@@ -1,23 +1,27 @@
 import MagicString from 'magic-string';
-import { CompilerOptions } from './core';
+import type { Program } from 'oxc-parser';
+import type { CompilerOptions } from './core';
 
 export interface PluginContext {
   filename: {
     original: string;
     resolved: string;
   };
-  /** original source */
+  /** Original source */
   source?: string;
 }
 
 export type PluginContextOnCompile = {
+  /** MagicString wrapping the original TS/JS source */
   s: MagicString;
+  /** Parsed original TS/JS AST from oxc-parser */
+  ast?: Program;
 } & PluginContext;
 
-type CompilerOutput<T = any> = Promise<T | void> | T | void;
+type CompilerOutput<T = unknown> = Promise<T | void> | T | void;
 
 export interface PluginContextOnResolve {
-  resolved: string;
+  resolved: string | undefined;
   original: {
     dirname: string;
     to: string;
@@ -34,26 +38,13 @@ export interface Plugin {
 
   onSetup?(compilerOptions: CompilerOptions): CompilerOptions | void;
 
-  onLoad?(context: PluginContext): void;
+  onLoad?(context: PluginContext): Promisable<{ code?: string; source?: string } | void>;
 
   onCompile?(
     context: PluginContextOnCompile
-  ): Promisable<CompilerOutput<{ code: string; map?: any }>>;
+  ): Promisable<CompilerOutput<{ code?: string; map?: unknown }>>;
 
-  onResolve?(context: PluginContextOnResolve): string;
+  onResolve?(context: PluginContextOnResolve): string | void;
 
   onBundle?(): Promisable<CompilerOutput<void>>;
 }
-
-/**
- * 1. setup compiler
- * 2. run `plugin.onSetup`
- * ...
- * 3. load module
- * 4. run `plugin.onLoad`
- * 5. load & compile module // ==> output
- * 6. run `plugin.onCompile` // Loop
- * ...
- * 7. run `plugin.onBundle`
- *
- */

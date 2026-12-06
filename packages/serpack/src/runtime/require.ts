@@ -19,7 +19,7 @@ export function createNodeRequire(modules: Record<number, any>) {
       __serpack_require__,
       require,
       module,
-      module.exports
+      module.exports,
     );
     __serpack_module_cache__[id] = module.exports;
 
@@ -39,6 +39,9 @@ export function createNodeRequire(modules: Record<number, any>) {
     }
     return callModule(id);
   }
+
+  __serpack_require__.resolve = require.resolve;
+  __serpack_require__.cache = require.cache;
 
   return __serpack_require__;
 }
@@ -71,7 +74,7 @@ export function createBrowserRequire(modules: Record<number, any>) {
       __serpack_require__,
       __browser_require__,
       module,
-      module.exports
+      module.exports,
     );
     __serpack_module_cache__[id] = module.exports;
 
