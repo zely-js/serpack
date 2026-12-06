@@ -13,6 +13,11 @@ export interface DevOptions {
   map?: boolean;
 }
 
+export interface OutfilePath {
+  js: string;
+  map: string;
+}
+
 class Dev {
   entry: string;
 
@@ -22,14 +27,22 @@ class Dev {
 
   watcher: FSWatcher;
 
-  dependencies: string[];
+  dependencies: string[] = [];
+
+  onChangesCallback: Array<(outfilePath: OutfilePath) => void | Promise<void>> = [];
 
   constructor(entry: string, options?: Options) {
     if (!entry) throw new Error('Entrypoint must be provided.');
 
     this.entry = entry;
     this.options = options || {};
-    this.compiler = new Compiler(entry, this.options?.compilerOptions || {});
+
+    const compilerOptions = { ...(this.options.compilerOptions || {}) };
+    if (this.options.dev?.map && compilerOptions.sourcemap === undefined) {
+      compilerOptions.sourcemap = true;
+    }
+
+    this.compiler = new Compiler(entry, compilerOptions);
   }
 
   async updateDependencies() {
@@ -41,7 +54,7 @@ class Dev {
     return dependencies;
   }
 
-  writeResult(code: string, map?: string) {
+  writeResult(code: string, map?: string): OutfilePath {
     const outfile = {
       js: null,
       map: null,
@@ -65,48 +78,76 @@ class Dev {
 
     if (code) writeFileSync(outfile.js, code);
     if (map) writeFileSync(outfile.map, map);
+
+    return outfile;
   }
 
   async watch() {
     const compile = async (path: string) => {
-      await this.compiler.compile(path);
+      this.compiler.invalidate(path);
+      await this.compiler.compile(this.entry);
       const output = await this.compiler.bundle();
-      this.writeResult(output.code, output.map);
+      return this.writeResult(output.code, output.map ?? undefined);
     };
 
     const watcher = watch('.', {
       cwd: process.cwd(),
+      ignoreInitial: true,
+      ignored: ['**/node_modules/**', '**/.git/**', '**/dist/**'],
     });
 
     this.watcher = watcher;
 
-    await this.updateDependencies(); // init dependencies
+    const initStart = performance.now();
+    await this.updateDependencies();
 
     debug(`Dependencies: ${JSON.stringify(this.dependencies)}`);
 
-    compile(this.entry);
+    const output = await compile(this.entry);
+    const initTime = (performance.now() - initStart).toFixed(2);
+    const relOut = relative(process.cwd(), output.js) || output.js;
 
-    info('Watcher is watching...\n');
+    info(
+      `Ready in ${initTime}ms (${this.dependencies.length} modules) -> ${relOut.gray}`
+    );
+    info('Watching for file changes...\n');
+
+    await this.executeOnChanges(output);
 
     watcher.on('change', async (path) => {
       if (!isAbsolute(path)) path = join(process.cwd(), path);
 
       if (!this.dependencies.includes(normalize(path))) return;
 
+      console.clear();
+      const relPath = relative(process.cwd(), path);
+      info(`Change detected: ${relPath.gray}`);
+
       const start = performance.now();
+      const coutput = await compile(path);
 
-      await compile(path);
+      await this.updateDependencies();
 
-      info(
-        `File change detected! Compiled in ${(performance.now() - start).toFixed(
-          2
-        )}ms - ${relative(process.cwd(), path).gray}`
-      );
+      info(`Compiled in ${(performance.now() - start).toFixed(2)}ms\n`);
 
-      // update dependencies
-
-      this.updateDependencies();
+      await this.executeOnChanges(coutput);
     });
+  }
+
+  async executeOnChanges(outfilePath: OutfilePath) {
+    for await (const cb of this.onChangesCallback) {
+      await cb(outfilePath);
+    }
+  }
+
+  onChange(cb: (outfilePath: OutfilePath) => void | Promise<void>) {
+    this.onChangesCallback.push(cb);
+  }
+
+  async close() {
+    if (this.watcher) {
+      await this.watcher.close();
+    }
   }
 }
 

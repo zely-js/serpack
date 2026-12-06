@@ -1,15 +1,21 @@
 {
   "name": "serpack-dev",
-  "version": "0.0.0",
+  "version": "1.0.1",
+  "bin": "./dist/cli.js",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "files": [
     "dist"
   ],
+  "license": "MIT",
   "dependencies": {
+    "@jridgewell/trace-mapping": "^0.3.31",
+    "animaux": "^0.1.0",
     "chokidar": "^4.0.3",
-    "serpack": "*",
     "@serpack/logger": "*"
+  },
+  "devDependencies": {
+    "serpack": "*"
   }
 }

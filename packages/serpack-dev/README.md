@@ -1,16 +1,17 @@
 # serpack-dev
 
-Development Tool for TypeScript/JavaScript
+Watch-mode development runner for TypeScript/JavaScript powered by [Serpack](https://zely.vercel.app/serpack), with automatic re-execution and sourcemap-resolved error reporting.
 
-```ts
-import { dev } from 'serpack-dev';
+## CLI
 
-dev('./src/index.ts');
+```bash
+npm i --save-dev serpack serpack-dev
 ```
 
-```txt
-[INFO]: Watcher is watching...
-
-[INFO]: File change detected! Compiled in 5.35ms - packages\serpack\src\index.ts
-[INFO]: File change detected! Compiled in 16.98ms - packages\serpack\src\config.ts
+```diff
+// package.json
+ "scripts": {
++   "dev": "serpack ./hello.ts --dev"
 ```
+
+> See more options in [documentation](https://zely.vercel.app/serpack/options).
