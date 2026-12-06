@@ -4,22 +4,22 @@
     "packages/**/*"
   ],
   "devDependencies": {
-    "@swc-node/register": "^1.10.9",
+    "@swc-node/register": "^1.12.1",
     "@swc/core": "^1.7.3",
     "@types/escodegen": "^0.0.10",
-    "@types/node": "^18.11.10",
-    "@typescript-eslint/eslint-plugin": "^5.62.0",
-    "@typescript-eslint/parser": "^5.36.1",
-    "esbuild": "^0.18.14",
-    "esbuild-node-externals": "^1.8.0",
+    "@types/node": "^26.6.11",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "esbuild": "^0.28.2",
+    "esbuild-node-externals": "^2.0.0",
     "escodegen": "^2.1.0",
-    "eslint": "^8.43.0",
+    "eslint": "^10.16.0",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-plugin-import": "^2.25.4",
-    "glob": "^11.0.0",
-    "typescript": "^5.6.2",
-    "vite-tsconfig-paths": "4.3.2",
-    "vitest": "^2.1.8"
+    "glob": "^15.0.0",
+    "typescript": "5.9.3",
+    "vite-tsconfig-paths": "6.1.1",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "build": "node -r @swc-node/register scripts/build.ts",
