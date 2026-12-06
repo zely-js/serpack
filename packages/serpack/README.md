@@ -17,30 +17,37 @@ By default, serpack is built to run Javascript/Typescript, but it also supports 
 
 ## Features
 
-- ⚡ **Lightning Fast**: Your JavaScript/TypeScript file will be compiled it in the blink of an eye.
-- 📦 **Module Bunling**: Bundle multiple files into one file.
-- 🚀 **TypeScript Supported**: TypeScript compilation is also possible.
+- ⚡ **Lightning Fast**: Concurrent dependency discovery, cached resolution, and SWC transpilation.
+- 📦 **Module Bundling**: Bundle multiple TypeScript/JavaScript/JSON files into a single output.
+- 🚀 **Source-First AST & Plugins**: AST modifiers and `onCompile` plugins operate on original TypeScript/JavaScript before SWC runs.
+- 🗺️ **End-to-End Sourcemaps**: Full v3 sourcemap composition across source edits, SWC, JSON modules, and bundle output (`external`, `inline`, `hidden`).
+- 🌳 **Side-Effect Pruning**: Tree-shake unused pure imports via `package.json` `sideEffects` and AST purity analysis.
 
 ## CLI
 
 ```txt
-$ serpack <path>
+$ serpack <path> [options]
 ```
 
-> [`CLI documentation`](https://zely.vercel.app/serpack/cli)
+- Development Mode (watch)
+
+```txt
+$ serpack <path> [options] --dev
+```
 
 ## APIs
 
 ### `compile`
 
-Compile a TypeScript or Javascript file in a executable code.
+Compile a TypeScript or JavaScript file into executable code (and optional sourcemap).
 
 ```ts
 import { compile } from 'serpack';
 
 compile('foo/bar.ts', {
-  /* options */
-}).then(({ code }) => {
+  sourcemap: true,
+  sideEffects: true,
+}).then(({ code, map }) => {
   eval(code);
 });
 ```
