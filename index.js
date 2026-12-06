@@ -9,6 +9,6 @@ compile('./packages/serpack/src/index.ts', {
   console.log(`Compiled in ${(performance.now() - now).toFixed(2)}ms`);
   writeFileSync(
     'serpack.js',
-    `/* ** This is core package compiled using serpack ** */\n\n${code}`
+    `/* ** This is core package compiled using serpack ** */\n\n${code}`,
   );
 });

@@ -2,147 +2,186 @@
   var __serpack_module_cache__={};
   function __serpack_require__(id){
     if (!id.startsWith("sp:")) return require(id);
-    if (__serpack_module_cache__[id.slice(3)]) return __serpack_module_cache__[id.slice(3)];
+    var key=id.slice(3);
+    if (__serpack_module_cache__[key]) return __serpack_module_cache__[key];
     const module={exports:{}};
-    __serpack_module_cache__[id.slice(3)]="__serpack_module_pending__";
-    modules[id.slice(3)].call(module.exports, __serpack_require__, require, module, module.exports);
-    __serpack_module_cache__[id.slice(3)]=module.exports;
+    __serpack_module_cache__[key]="__serpack_module_pending__";
+    modules[key].call(module.exports, __serpack_require__, require, module, module.exports);
+    __serpack_module_cache__[key]=module.exports;
     return module.exports;
   }
+  __serpack_require__.resolve=require.resolve;
+  __serpack_require__.cache=require.cache;
   module.exports=__serpack_require__("sp:0");
 })({
-/* D:\serpack-js\fixtures\sourcemap\index.ts */
-"0": (function(__serpack_require__,__non_serpack_require__,module,exports) { var e;
+/* C:\Users\kangd\Documents\code\serpack\fixtures\sourcemap\index.ts */
+"0": (function(require,__non_serpack_require__,module,exports) {
 Object.defineProperty(exports, "__esModule", {
-    value: !0
+    value: true
 });
-const r = __serpack_require__('sp:1'), o = __serpack_require__('sp:2'), t = (e = __serpack_require__('sp:3')) && e.__esModule ? e : {
-    default: e
-};
+const _sp1 = require("sp:1");
+const _sp3 = require("sp:3");
+const _sp4 = /*#__PURE__*/ _interop_require_default(require("sp:4"));
+function _interop_require_default(obj) {
+    return obj && obj.__esModule ? obj : {
+        default: obj
+    };
+}
 try {
-    console.log(`JSON Data: ${JSON.stringify(t.default)}!`), (0, o.somethingWrong)();
+    console.log(`JSON Data: ${JSON.stringify(_sp4.default)}!`);
+    (0, _sp3.somethingWrong)();
 } catch (e) {
-    (0, r.emit)(e, './fixtures/sourcemap/compiled.js.map');
+    (0, _sp1.emit)(e, './fixtures/sourcemap/compiled.js.map');
 }
 
 }),
-
-/* D:\serpack-js\fixtures\sourcemap\comsumer\index.ts */
-"1": (function(__serpack_require__,__non_serpack_require__,module,exports) { Object.defineProperty(exports, "__esModule", {
-    value: !0
+/* C:\Users\kangd\Documents\code\serpack\fixtures\sourcemap\comsumer\index.ts */
+"1": (function(require,__non_serpack_require__,module,exports) {
+// src/parse.ts
+Object.defineProperty(exports, "__esModule", {
+    value: true
 });
-var e = exports, n = {
+function _export(target, all) {
+    for(var name in all)Object.defineProperty(target, name, {
+        enumerable: true,
+        get: all[name]
+    });
+}
+_export(exports, {
     emit: function() {
-        return a;
+        return emit;
     },
     parse: function() {
-        return s;
+        return parse;
     }
-};
-for(var r in n)Object.defineProperty(e, r, {
-    enumerable: !0,
-    get: n[r]
 });
-const t = __serpack_require__("fs"), i = __serpack_require__("source-map"), o = __serpack_require__('sp:4');
-function u(e, n, r, t, i, o, u) {
+const _fs = require("fs");
+const _sourcemap = require("source-map");
+const _sp2 = require("sp:2");
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) {
     try {
-        var l = e[o](u), s = l.value;
-    } catch (e) {
-        r(e);
+        var info = gen[key](arg);
+        var value = info.value;
+    } catch (error) {
+        reject(error);
         return;
     }
-    l.done ? n(s) : Promise.resolve(s).then(t, i);
+    if (info.done) {
+        resolve(value);
+    } else {
+        Promise.resolve(value).then(_next, _throw);
+    }
 }
-function l(e) {
+function _async_to_generator(fn) {
     return function() {
-        var n = this, r = arguments;
-        return new Promise(function(t, i) {
-            var o = e.apply(n, r);
-            function l(e) {
-                u(o, t, i, l, s, "next", e);
+        var self = this, args = arguments;
+        return new Promise(function(resolve, reject) {
+            var gen = fn.apply(self, args);
+            function _next(value) {
+                asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value);
             }
-            function s(e) {
-                u(o, t, i, l, s, "throw", e);
+            function _throw(err) {
+                asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err);
             }
-            l(void 0);
+            _next(undefined);
         });
     };
 }
-function s(e, n) {
-    return c.apply(this, arguments);
+function parse(err, map) {
+    return _parse.apply(this, arguments);
 }
-function c() {
-    return (c = l(function*(e, n) {
-        let r = (0, o.parseError)(e), u = r[0].loc.slice(1, -1), l = u.split(':'), s = l.pop(), c = {
-            filename: u,
-            line: Number(l.pop()),
-            column: Number(s)
+function _parse() {
+    _parse = _async_to_generator(function*(err, map) {
+        const stacks = (0, _sp2.parseError)(err);
+        const occured = stacks[0].loc.slice(1, -1);
+        const sliced = occured.split(':');
+        const column = sliced.pop();
+        const line = sliced.pop();
+        const trace = {
+            filename: occured,
+            line: Number(line),
+            column: Number(column)
         };
-        if (!(0, t.existsSync)(n)) throw Error(".map file desn't exist");
-        let a = JSON.parse((0, t.readFileSync)(n, 'utf-8')), p = new i.SourceMapConsumer(a), f = (yield p).originalPositionFor(c), m = f.source, y = (0, t.readFileSync)(m, 'utf-8').split('\n'), d = y[f.line - 1];
-        return r.unshift({
+        if (!(0, _fs.existsSync)(map)) {
+            throw new Error(".map file desn't exist");
+        }
+        const sourcemapRaw = JSON.parse((0, _fs.readFileSync)(map, 'utf-8'));
+        const sourcemap = new _sourcemap.SourceMapConsumer(sourcemapRaw);
+        const result = (yield sourcemap).originalPositionFor(trace);
+        const target = result.source;
+        const errorFile = (0, _fs.readFileSync)(target, 'utf-8').split('\n');
+        const errorLine = errorFile[result.line - 1];
+        stacks.unshift({
             at: '',
-            loc: `${m}:${f.line}:${f.column}`
-        }), {
-            line: d,
-            originalFile: y,
-            stacks: r
+            loc: `${target}:${result.line}:${result.column}`
+        });
+        return {
+            line: errorLine,
+            originalFile: errorFile,
+            stacks
         };
-    })).apply(this, arguments);
+    });
+    return _parse.apply(this, arguments);
 }
-function a(e, n) {
-    return p.apply(this, arguments);
+function emit(e, map) {
+    return _emit.apply(this, arguments);
 }
-function p() {
-    return (p = l(function*(e, n) {
-        let r = yield s(e, n);
-        console.log(e.message), console.log(`> ${r.line} (at ${r.stacks[0].loc})`);
-    })).apply(this, arguments);
+function _emit() {
+    _emit = _async_to_generator(function*(e, map) {
+        const parsed = yield parse(e, map);
+        console.log(e.message);
+        console.log(`> ${parsed.line} (at ${parsed.stacks[0].loc})`);
+    });
+    return _emit.apply(this, arguments);
 }
 
 }),
-
-/* D:\serpack-js\fixtures\sourcemap\comsumer\parse.ts */
-"4": (function(__serpack_require__,__non_serpack_require__,module,exports) { function e(e) {
-    var r;
-    let t = null === (r = e.stack) || void 0 === r ? void 0 : r.split('\n').slice(1);
-    return null == t ? void 0 : t.map((e)=>{
-        e = e.slice(7);
-        let r = {
+/* C:\Users\kangd\Documents\code\serpack\fixtures\sourcemap\comsumer\parse.ts */
+"2": (function(require,__non_serpack_require__,module,exports) {
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+Object.defineProperty(exports, "parseError", {
+    enumerable: true,
+    get: function() {
+        return parseError;
+    }
+});
+function parseError(err) {
+    var _err_stack;
+    const st = (_err_stack = err.stack) === null || _err_stack === void 0 ? void 0 : _err_stack.split('\n').slice(1);
+    return st === null || st === void 0 ? void 0 : st.map((stack)=>{
+        stack = stack.slice(7);
+        const $ = {
             at: '',
             loc: ''
         };
-        return r.loc = (/\([^)]*\)/.exec(e) || [])[0] || '', r.at = e.replace(r.loc, ''), r;
+        $.loc = (/\([^)]*\)/.exec(stack) || [])[0] || '';
+        $.at = stack.replace($.loc, '');
+        return $;
     });
 }
-Object.defineProperty(exports, "__esModule", {
-    value: !0
-}), Object.defineProperty(exports, "parseError", {
-    enumerable: !0,
-    get: function() {
-        return e;
-    }
-});
 
 }),
-
-/* D:\serpack-js\fixtures\sourcemap\something-wrong.ts */
-"2": (function(__serpack_require__,__non_serpack_require__,module,exports) { function e() {
-    throw Error('Something is wrong!');
+/* C:\Users\kangd\Documents\code\serpack\fixtures\sourcemap\something-wrong.ts */
+"3": (function(require,__non_serpack_require__,module,exports) {
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+Object.defineProperty(exports, "somethingWrong", {
+    enumerable: true,
+    get: function() {
+        return somethingWrong;
+    }
+});
+function somethingWrong() {
+    throw new Error('Something is wrong!');
 }
-Object.defineProperty(exports, "__esModule", {
-    value: !0
-}), Object.defineProperty(exports, "somethingWrong", {
-    enumerable: !0,
-    get: function() {
-        return e;
-    }
-});
 
 }),
-
-/* D:\serpack-js\package.json */
-"3": (function(__serpack_require__,__non_serpack_require__,module,exports) { module.exports={
+/* C:\Users\kangd\Documents\code\serpack\package.json */
+"4": (function(require,__non_serpack_require__,module,exports) {
+module.exports={
   "private": true,
   "workspaces": [
     "packages/**/*"
@@ -175,3 +214,4 @@ Object.defineProperty(exports, "__esModule", {
 ;
 }),
 });
+//# sourceMappingURL=compiled.js.map
