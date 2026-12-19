@@ -69,19 +69,32 @@ export function composeModuleSourceMap(
     sources: stage1Map.sources.map((s) => (s ? s.replace(/\\/g, '/') : normalizedFile)),
   };
 
-  const composed = remapping(
-    normalizedSwcMap as unknown as Parameters<typeof remapping>[0],
-    (file) => {
-      const norm = file.replace(/\\/g, '/');
-      if (
-        norm === normalizedFile ||
-        norm === normalizedStage1.file ||
-        normalizedStage1.sources.includes(norm)
-      ) {
-        return normalizedStage1 as unknown as ReturnType<Parameters<typeof remapping>[1]>;
-      }
-      return null;
-    }
+  const composed = (
+    normalizedSwcMap.sources.length <= 1
+      ? remapping(
+          [normalizedSwcMap, normalizedStage1] as unknown as Parameters<
+            typeof remapping
+          >[0],
+          () => null
+        )
+      : remapping(
+          normalizedSwcMap as unknown as Parameters<typeof remapping>[0],
+          (file, ctx) => {
+            // Only resolve the immediate stage-1 map to avoid infinite recursion on POSIX paths
+            if (ctx.depth > 1) return null;
+            const norm = file.replace(/\\/g, '/');
+            if (
+              norm === normalizedFile ||
+              norm === normalizedStage1.file ||
+              normalizedStage1.sources.includes(norm)
+            ) {
+              return normalizedStage1 as unknown as ReturnType<
+                Parameters<typeof remapping>[1]
+              >;
+            }
+            return null;
+          }
+        )
   ) as EncodedSourceMap;
 
   // Guarantee original source content and clean source path are preserved
